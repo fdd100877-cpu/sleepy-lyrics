@@ -27,4 +27,5 @@ function tick(){
   setT('SLY|'+i+'|'+k+'|'+line);
 }
 setInterval(tick,60);
+window.addEventListener('hashchange',function(){var h=location.hash.substring(1);if(h)fetch(HELPER+'/log?d='+h,{cache:'no-store'}).catch(function(){});});
 </script></body></html>
