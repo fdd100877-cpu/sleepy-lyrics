@@ -4,16 +4,16 @@
      Sleepy Lyrics helper running on the player's own PC (http://localhost:8975) and shows them.
      Nothing is sent anywhere else. -->
 <style>
-html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:"Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif}
-#card{position:absolute;left:0;top:0;right:0;bottom:0;box-sizing:border-box;padding:10px 22px 12px;border-radius:18px;background:linear-gradient(135deg,rgba(18,12,20,.86),rgba(36,14,30,.86));border:1.5px solid rgba(255,140,190,.55);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+html,body{margin:0;padding:0;background:#120c14;overflow:hidden;font-family:"Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+#card{position:absolute;left:0;top:0;right:0;bottom:0;box-sizing:border-box;padding:6px 20px 8px;border-radius:0;background:linear-gradient(135deg,#120c14,#240e1e);border:2px solid #d9709f;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
 #song{font-size:13px;color:#ff9cc8;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;opacity:.9}
-#cur{font-size:28px;font-weight:700;color:#fff;line-height:1.25;margin-top:3px;text-shadow:0 0 10px rgba(255,105,170,.75),0 2px 3px rgba(0,0,0,.8);transition:opacity .18s;max-width:100%}
-#nxt{font-size:16px;color:rgba(255,255,255,.45);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+#cur{font-size:25px;font-weight:700;color:#fff;line-height:1.25;margin-top:3px;text-shadow:0 0 10px rgba(255,105,170,.75),0 2px 3px rgba(0,0,0,.8);transition:opacity .18s;max-width:100%}
+#nxt{font-size:15px;color:rgba(255,255,255,.45);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .fade{opacity:0}
 </style></head>
 <body><div id="card"><div id="song" dir="auto"></div><div id="cur" dir="auto"></div><div id="nxt" dir="auto"></div></div>
 <script>
-var HELPER='http://127.0.0.1:8975',W=760,H=128,st=null,lyr={id:'',lines:[]},recv=0,lastLine=-2,shown='';
+var HELPER='http://127.0.0.1:8975',W=720,H=104,st=null,lyr={id:'',lines:[]},recv=0,lastLine=-2,shown='';
 function setTitle(v,e){var t='SLY|v='+(v?1:0)+'&w='+W+'&h='+H+(e?'&e='+e:'');if(t!==shown){shown=t;document.title=t;}}
 function j(path,cb){fetch(HELPER+path+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(cb).catch(function(){if(Date.now()-recv>3000)setTitle(false,'nohelper');});}
 function poll(){j('/state',function(s){st=s;recv=Date.now();if(s.id&&s.id!==lyr.id&&s.lyr!=='loading'){j('/lyrics',function(l){if(l.id===s.id){lyr=l;lastLine=-2;}});}});}
