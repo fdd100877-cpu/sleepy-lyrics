@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>SLY|v=0</title>
+<!-- Sleepy Lyrics: loaded by the Deadlock HUD mod. Reads the song + synced lyrics from the
+     Sleepy Lyrics helper running on the player's own PC (http://localhost:8975) and shows them.
+     Nothing is sent anywhere else. -->
+<style>
+html,body{margin:0;padding:0;background:transparent;overflow:hidden;font-family:"Segoe UI","Noto Sans Arabic",Tahoma,Arial,sans-serif}
+#card{position:absolute;left:0;top:0;right:0;bottom:0;box-sizing:border-box;padding:10px 22px 12px;border-radius:18px;background:linear-gradient(135deg,rgba(18,12,20,.86),rgba(36,14,30,.86));border:1.5px solid rgba(255,140,190,.55);display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+#song{font-size:13px;color:#ff9cc8;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;opacity:.9}
+#cur{font-size:28px;font-weight:700;color:#fff;line-height:1.25;margin-top:3px;text-shadow:0 0 10px rgba(255,105,170,.75),0 2px 3px rgba(0,0,0,.8);transition:opacity .18s;max-width:100%}
+#nxt{font-size:16px;color:rgba(255,255,255,.45);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.fade{opacity:0}
+</style></head>
+<body><div id="card"><div id="song" dir="auto"></div><div id="cur" dir="auto"></div><div id="nxt" dir="auto"></div></div>
+<script>
+var HELPER='http://127.0.0.1:8975',W=760,H=128,st=null,lyr={id:'',lines:[]},recv=0,lastLine=-2,shown='';
+function setTitle(v,e){var t='SLY|v='+(v?1:0)+'&w='+W+'&h='+H+(e?'&e='+e:'');if(t!==shown){shown=t;document.title=t;}}
+function j(path,cb){fetch(HELPER+path+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(cb).catch(function(){if(Date.now()-recv>3000)setTitle(false,'nohelper');});}
+function poll(){j('/state',function(s){st=s;recv=Date.now();if(s.id&&s.id!==lyr.id&&s.lyr!=='loading'){j('/lyrics',function(l){if(l.id===s.id){lyr=l;lastLine=-2;}});}});}
+setInterval(poll,300);poll();
+function idx(ms){var L=lyr.lines||[],lo=0,hi=L.length-1,r=-1;while(lo<=hi){var m=(lo+hi)>>1;if(L[m].t<=ms){r=m;lo=m+1;}else hi=m-1;}return r;}
+function frame(){
+var song=document.getElementById('song'),cur=document.getElementById('cur'),nxt=document.getElementById('nxt');
+if(!st||!st.id||!st.playing||Date.now()-recv>3000){setTitle(false,st?'paused':'');requestAnimationFrame(frame);return;}
+var ms=st.pos+(Date.now()-recv)+250;
+song.textContent='\u266A  '+st.title+'  \u2014  '+st.artist;
+var L=(lyr.id===st.id)?(lyr.lines||[]):[];
+if(L.length){var i=idx(ms);if(i!==lastLine){lastLine=i;cur.classList.add('fade');setTimeout(function(){var a=L[i]?L[i].s:'',b=L[i+1]?L[i+1].s:'';cur.textContent=a||'\u266A';nxt.textContent=b;cur.classList.remove('fade');},120);}}
+else{if(lastLine!==-3){lastLine=-3;cur.textContent=(st.lyr==='loading')?'\u2026':st.title;nxt.textContent=(st.lyr==='none')?'(no synced lyrics)':'';}}
+setTitle(true);requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+</script></body></html>
