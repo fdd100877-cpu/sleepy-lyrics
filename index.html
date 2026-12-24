@@ -2,17 +2,18 @@
 <html><head><meta charset="utf-8"><title>SLY|-1|0|</title>
 <!-- Sleepy Lyrics bridge page (loaded hidden by the Deadlock HUD mod).
      Reads the song + synced lyrics from the Sleepy Lyrics helper on the player's own PC
-     (http://127.0.0.1:8975) and passes the current line and word count to the HUD
-     through the page title. Nothing is sent anywhere else. -->
+     (http://127.0.0.1:8975) and passes the current line, word count and your settings
+     to the HUD through the page title. Nothing is sent anywhere else. -->
 </head><body style="margin:0;background:#000">
 <script>
-var HELPER='http://127.0.0.1:8975',st=null,lyr={id:'',lines:[]},recv=0,shown='';
+var HELPER='http://127.0.0.1:8975',st=null,lyr={id:'',lines:[]},recv=0,shown='',cfgS='',cfgP=0;
 function setT(t){if(t!==shown){shown=t;document.title=t;}}
 function j(path,cb){fetch(HELPER+path+'?r='+Date.now(),{cache:'no-store'}).then(function(r){return r.json();}).then(cb).catch(function(){if(Date.now()-recv>3000)setT('SLY|-1|0|');});}
-function poll(){j('/state',function(s){st=s;recv=Date.now();if(s.id&&s.id!==lyr.id&&s.lyr!=='loading'){j('/lyrics',function(l){if(l.id===s.id){lyr=l;}});}});}
+function poll(){j('/state',function(s){st=s;recv=Date.now();if(s.cfg&&s.cfg!==cfgS){cfgS=s.cfg;cfgP=1;}if(s.id&&s.id!==lyr.id&&s.lyr!=='loading'){j('/lyrics',function(l){if(l.id===s.id){lyr=l;}});}});}
 setInterval(poll,300);poll();
 function idx(L,ms){var lo=0,hi=L.length-1,r=-1;while(lo<=hi){var m=(lo+hi)>>1;if(L[m].t<=ms){r=m;lo=m+1;}else hi=m-1;}return r;}
 function tick(){
+  if(cfgP){cfgP=0;shown='';document.title='CFG|'+cfgS;return;}
   if(!st||!st.id||!st.playing||Date.now()-recv>3000){setT('SLY|-1|0|');return;}
   var ms=st.pos+(Date.now()-recv)+150;
   var L=(lyr.id===st.id)?(lyr.lines||[]):[];
